@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DVD Bouncer</title>
+  <style>
+    body{margin:0;height:100vh;display:flex;justify-content:center;align-items:center;background:#111;color:#fff;font-family:sans-serif}
+    button{padding:12px 24px;font-size:18px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <button id="startBtn">Start DVD</button>
+
+  <script>
+    /* -------------------------------------------------
+       Configuration – replace with your own image URL
+       ------------------------------------------------- */
+    const DVD_IMG = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbDpzcGFjZT0icHJlc2VydmUiIHdpZHRoPSIyNjMiIGhlaWdodD0iMTE3Ij48ZyBmaWxsPSIjMjMxZjIwIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgc3R5bGU9ImZpbGw6I2ZmZiI+PHBhdGggZD0iTTE2NS44OTMgMTA1LjYzNmMyLjI5MyA2LjE5NSAyLjU5NSA3LjY5NyAyLjU5NSAxMi45MDYgMCAxMi4zOC05LjEwMSAyMy40OTktMjUuMjg3IDMwLjg5Mi0xMi4wMDYgNS40ODQtMjIuOTI0IDcuNTQ4LTM5LjkxNCA3LjU0OEg3NC45MDRsMTAuNjM0LTQ1LjkwMWgyNS4wNDZsLTcuNDYgMzEuNTM2aDYuNzQ0YzE5Ljk1MSAwIDMyLjk5NC04LjQyNyAzMi45OTQtMjEuMzE4IDAtMTAuMTM4LTkuMDY1LTE1LjY2My0yNS42OTYtMTUuNjYzSDg2Ljc0M2wzLjMzNi0xNC4yNzJoOTcuMDYybDEzLjU1NCA0Mi4yNjIgMzQuMTMtNDIuMjYyaDU3LjkwMmMxMy4xMjcgMCAyNi40NzMgNC45MTcgMzMuNDA4IDEyLjMxMSAzLjk4NyA0LjI1MSA1Ljc3MiA4Ljg0OCA1Ljc3MiAxNC44NjcgMCAxMi40MTctOS4wNzYgMjMuNS0yNS4yOTggMzAuODkzLTEyLjAyNyA1LjQ4Mi0yMi45NDQgNy41NDctMzkuOTA0IDcuNTQ3aC0yOC4zODJsMTAuNjExLTQ1LjkwMWgyNS4wN2wtNy40NjEgMzEuNTM2aDYuNzJjOC43MDkgMCAxNS43OTEtMS4xOTUgMjAuMTg5LTMuNDA0IDcuODYyLTMuOTUgMTIuNDczLTEwLjE4NyAxMi44MjctMTcuMzU3LjUxMS0xMC4zMTctOC44NDgtMTYuMjE5LTI1LjcxOS0xNi4yMTloLTMxLjUzNGwtNTcuNzQxIDY1LjY4OC0yMy42NzktNjUuNjg4em0xMTkuMjU2IDczLjc4MmMtMzIuMjYyLTUuMjk1LTg1LjIxNy03LjE3NS0xMzYuNDQ4LTQuODQ1LTI0LjkzMiAxLjEzNC00Ny42MTEgMy45MDItNjUuMjA4IDcuOTU4LTExLjIzNiAyLjU5MS0xNS40MDEgNC45MTEtMTUuNDAxIDguNTggMCA0Ljc5MSA4LjM5IDcuOTIxIDMxLjQyMyAxMS43MjYgMzEuOTI1IDUuMjczIDg1LjA1IDcuMTQ1IDEzNi40NTUgNC44MSAyNS45Ny0xLjE4MSA0NS41MTItMy41NzIgNjUuMjA4LTcuOTgxIDExLjI2My0yLjUyMSAxNS4zOTItNC44MTYgMTUuMzkyLTguNTU0LS4wMDEtNC44MDgtOC4zMTctNy45MDQtMzEuNDIxLTExLjY5NG0tMTUwLjc5MiAyMS4xSDEzMS42bC0xMi4yNTctMTguNjUyaDYuNDg4bDYuODEyIDEwLjcwNiA2LjA5NC0xMC43MDZoNi42NDl6bTI4Ljc4LjAwMWgtNS45MXYtMTguNjUyaDUuOTF6bTIzLjQ0Ny0uMDAxaC04LjY4OXYtMTguNjUyaDguNTk2YzYuODg0IDAgMTIuNTgyIDQuMTg4IDEyLjU4MiA5LjI0NiAwIDUuNTY2LTUuMDk3IDkuNDA2LTEyLjQ4OSA5LjQwNm00MC42MTcgMGgtMTQuNDM1di0xOC42NTJoMTQuMjAzdjMuMzM3aC04LjI3MXYzLjk2M2g3Ljc4NHYzLjMzNmgtNy43ODR2NC43MDRoOC41MDJ2My4zMTJ6bTI2LjI3OC4yNTRjLTcuNzU1IDAtMTMuNjk1LTQuMTUyLTEzLjY5NS05LjU2OSAwLTUuNDM0IDUuOTE3LTkuNTY5IDEzLjY5NS05LjU2OSA4LjEzMSAwIDEzLjc4NSAzLjkyNSAxMy43ODUgOS41NjkgMCA1LjYzOS01LjY2MyA5LjU2OS0xMy43ODUgOS41NjkiIHN0eWxlPSJmaWxsOiNmZmYiIHRyYW5zZm9ybT0ibWF0cml4KC45OTY5MSAwIDAgLjk5NzY3IC02Ny44ODIgLTkxLjE1MSkiLz48cGF0aCBkPSJNMTgzLjI0OCAxOTcuMjA1di0xMi4wMDNoMi40MzNjNC4zMzMgMCA3LjUgMi4yOTMgNy43MTYgNS41ODUuMjU0IDMuODY2LTIuOTcxIDYuNDE4LTguMTEgNi40MTh6bTc3Ljc4MS02LjE2M2MwIDMuNjU5LTMuMDY2IDYuMTYzLTcuNTUxIDYuMTYzLTQuMjk3IDAtNy41NzItMi43NDEtNy4zNy02LjE2My4yMTQtMy42MDMgMy4xMzMtNS44NCA3LjYyMy01Ljg0IDMuOTU2IDAgNy4yOTggMi42NzYgNy4yOTggNS44NCIgc3R5bGU9ImZpbGw6I2ZmZiIgdHJhbnNmb3JtPSJtYXRyaXgoLjk5NjkxIDAgMCAuOTk3NjcgLTY3Ljg4MiAtOTEuMTUxKSIvPjwvZz48L3N2Zz4="; // placeholder
+    const POPUP_W = 420;   // inner width of the popup window
+    const POPUP_H = 320;   // inner height of the popup window
+
+    /* -------------------------------------------------
+       Open the popup and start the bounce loop
+       ------------------------------------------------- */
+    function openDVDPopup() {
+      const left = Math.random() * (screen.width  - POPUP_W);
+      const top  = Math.random() * (screen.height - POPUP_H);
+
+      const win = window.open(
+        "", "", `width=${POPUP_W},height=${POPUP_H},top=${top},left=${left}`
+      );
+      if (!win) return; // blocked by popup‑blocker
+
+      /* ---- HTML for the popup ---- */
+      const popupHTML = `
+        <html><head><title>DVD</title><style>
+          html,body{margin:0;height:100%;overflow:hidden;background:#000}
+          img{width:100%;height:100%;object-fit:contain}
+        </style></head><body>
+        <img src="${DVD_IMG}" alt="DVD">
+        <script>
+          const winSize = {width:${POPUP_W},height:${POPUP_H}};
+          const usableW = screen.width  - winSize.width;
+          const usableH = screen.height - winSize.height;
+
+          // Greatest‑common‑divisor – guarantees step fits both axes
+          function gcd(a,b){while(b!==0){[a,b]=[b,a%b];}return a;}
+          const step = gcd(usableW, usableH);
+
+          let x = ${left}, y = ${top};
+          let vx = step * (Math.random()<0.5 ? -1 : 1);
+          let vy = step * (Math.random()<0.5 ? -1 : 1);
+
+          // ---- bounce loop (20 ms ≈ 50 fps) ----
+          setInterval(() => {
+            if (window.closed) return;
+
+            x += vx; y += vy;
+
+            // horizontal edges
+            if (x <= 0) { x = 0; vx = Math.abs(vx); }
+            else if (x >= usableW) { x = usableW; vx = -Math.abs(vx); }
+
+            // vertical edges
+            if (y <= 0) { y = 0; vy = Math.abs(vy); }
+            else if (y >= usableH) { y = usableH; vy = -Math.abs(vy); }
+
+            window.moveTo(x, y);
+          }, 20);
+
+          // ---- resize to exact inner size (1 s after load) ----
+          function resizeToInner(){
+            const deltaW = window.outerWidth - window.innerWidth;
+            const deltaH = window.outerHeight - window.innerHeight;
+            window.resizeTo(winSize.width + deltaW, winSize.height + deltaH);
+          }
+          window.addEventListener('load', () => setTimeout(resizeToInner, 1000));
+        <\/script>
+        </body></html>`;
+
+      win.document.open();
+      win.document.write(popupHTML);
+      win.document.close();
+    }
+
+    /* -------------------------------------------------
+       UI wiring
+       ------------------------------------------------- */
+    document.getElementById('startBtn').addEventListener('click', openDVDPopup);
+    // optional auto‑start
+    // window.addEventListener('load', openDVDPopup);
+  </script>
+</body>
+</html>

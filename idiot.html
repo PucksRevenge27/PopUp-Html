@@ -1,0 +1,137 @@
+
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    
+                </head>
+                <body>
+                    <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Idiot Demo – Main‑Page Audio Only</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:black;font-family:sans-serif}
+#overlay{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.9);color:white;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  z-index:9999
+}
+#overlay button{
+  margin:10px;padding:15px 30px;font-size:20px;cursor:pointer
+}
+</style>
+</head>
+<body>
+
+<!-- assets (same folder) -->
+<img id="mainImg" src="idiot.gif" style="display:none;" alt="Idiot GIF">
+<audio id="mainAudio" src="idiot.mp3" autoplay loop muted></audio>
+
+<div id="overlay">
+  <h1>Are you an idiot?</h1>
+  <div>
+    <button>Yes</button>
+    <button>Yes</button>
+    <button>Definitely</button>
+  </div>
+</div>
+
+<script>
+/* ---------- configuration ---------- */
+const POPUP_W = 420;   // inner width of popup
+const POPUP_H = 320;   // inner height of popup
+const GIF_SRC = "idiot.gif";
+
+/* ---------- popup handling (no audio) ---------- */
+let popup = null;
+
+function openPopup(x = 100, y = 100) {
+  if (popup && !popup.closed) { popup.focus(); return; }
+
+  popup = window.open("", "", `width=${POPUP_W},height=${POPUP_H},top=${y},left=${x}`);
+  if (!popup) return;   // blocked by popup‑blocker
+
+  const html = `
+    <html><head><title>Idiot</title><style>
+    html,body{margin:0;overflow:hidden;background:black;height:100%}
+    img{width:100%;height:100%;object-fit:contain}
+    </style></head><body>
+    <img src="${GIF_SRC}">
+    <script>
+      // ---------- bounce ----------
+      const winSize = {width:${POPUP_W},height:${POPUP_H}};
+      let posX = ${x}, posY = ${y};
+      let velX = Math.random()*6+2;
+      let velY = Math.random()*6+2;
+      if (Math.random()<0.5) velX *= -1;
+      if (Math.random()<0.5) velY *= -1;
+
+      setInterval(() => {
+        if (window.closed) return;
+        posX += velX; posY += velY;
+        if (posX <= 0 || posX + winSize.width >= screen.width) velX *= -1;
+        if (posY <= 0 || posY + winSize.height >= screen.height) velY *= -1;
+        window.moveTo(posX, posY);
+      }, 20);
+
+      // ---------- resize ----------
+      function resizeToInner() {
+        const deltaW = window.outerWidth - window.innerWidth;
+        const deltaH = window.outerHeight - window.innerHeight;
+        window.resizeTo(winSize.width + deltaW, winSize.height + deltaH);
+      }
+      window.addEventListener('load', () => setTimeout(resizeToInner, 50));
+
+      // ---------- reopen new popup when this one closes ----------
+      window.addEventListener('beforeunload', () => {
+        if (window.opener && !window.opener.closed) {
+          window.opener.openPopup(
+            Math.random() * (screen.width - winSize.width),
+            Math.random() * (screen.height - winSize.height)
+          );
+        }
+      });
+    <\/script>
+    </body></html>`;
+
+  popup.document.open();
+  popup.document.write(html);
+  popup.document.close();
+}
+
+/* ---------- main page actions (audio only) ---------- */
+function startDemo() {
+  document.getElementById('overlay').style.display = 'none';
+
+  const mainAudio = document.getElementById('mainAudio');
+  mainAudio.currentTime = 30;
+  mainAudio.muted = false;
+  mainAudio.play().catch(() => setTimeout(() => mainAudio.play(), 500));
+
+  openPopup(
+    Math.random() * (screen.width - POPUP_W),
+    Math.random() * (screen.height - POPUP_H)
+  );
+}
+
+/* attach click handlers */
+document.querySelectorAll('#overlay button').forEach(btn => {
+  btn.addEventListener('click', startDemo);
+});
+
+/* optional auto‑start */
+window.addEventListener('load', startDemo);
+
+/* prevent accidental navigation away */
+window.onbeforeunload = () => 'Are you sure? Closing this page is disabled!';
+</script>
+</body>
+</html>
+                    
+                </body>
+                </html>
+            
